@@ -122,11 +122,23 @@ module.exports = async (req, res) => {
   // The optional discussion endpoints are only present in the Express app.
   if (req.app?.locals?.studyDiscussion) res.setHeader('X-Study-Discussion', 'enabled')
   if (req.method !== 'GET') return res.status(405).json({ error: 'Use GET' })
+  // Abstract expansion is a single-record lookup, never a free-text search.
+  if (req.query.pmid !== undefined) {
+    const { pmid } = req.query
+    if (typeof pmid !== 'string' || !/^\d{1,9}$/.test(pmid))
+      return res.status(400).json({ error: 'Invalid article identifier.' })
+    try {
+      const data = await europe('EXT_ID:' + pmid, 1)
+      return res.json({ abstract: data.items.find((p) => p.pmid === pmid)?.abstract || '' })
+    } catch {
+      return res.status(503).json({ error: 'Abstract unavailable.' })
+    }
+  }
   const { source = 'pubmed', sort = 'relevance', year = '' } = req.query
   const q = typeof req.query.q === 'string' ? req.query.q.trim() : ''
   const page = Number(req.query.page || 1)
   if (
-    !q ||
+    !/[\p{L}\p{N}]/u.test(q) ||
     q.length > 160 ||
     !Number.isInteger(page) ||
     page < 1 ||
@@ -140,11 +152,31 @@ module.exports = async (req, res) => {
   const key = JSON.stringify([q, source, page, year, sort])
   const cached = cache.get(key)
   if (cached?.until > Date.now()) return res.json(cached.data)
-  const args = [q, page, year, sort]
+  const { peptideSearch } = await import('../js/peptide-search.mjs')
+  const plan = peptideSearch(q)
+  async function search(provider) {
+    const result = await { pubmed, scholar, europe }[provider](plan[provider], page, year, sort)
+    const raw = result.items
+    result.items = raw.filter((paper) => {
+      paper.peptide = plan.titleMatch(paper.title)
+      return paper.peptide && (provider !== 'scholar' || plan.hasTopic(paper))
+    })
+    // Keep provider pagination and newest-first order intact.
+    if (sort === 'relevance') {
+      const inTitle = (paper) => plan.hasTopic({ title: paper.title })
+      result.items.sort((a, b) => Number(inTitle(b)) - Number(inTitle(a)))
+    }
+    result.filtered = provider === 'scholar' || result.items.length !== raw.length
+    result.hasMore = page * limit < result.total
+    // Relevance-only results can lack any peptide matches. Try the fielded search.
+    if (provider === 'scholar' && !result.items.length && page === 1)
+      throw Error('No peptide-specific results')
+    return result
+  }
   try {
-    const data = await { pubmed, scholar, europe }[source](...args).catch((err) => {
+    const data = await search(source).catch((err) => {
       if (source === 'europe' || page !== 1) throw err
-      return europe(...args)
+      return search('europe')
     })
     if (cache.size >= 80) cache.delete(cache.keys().next().value)
     cache.set(key, { data, until: Date.now() + 120000 })

@@ -1,3 +1,4 @@
+import { regionTopics } from './topics.js'
 import { regionInjuries } from './regions.js'
 
 // Anchors use the OBJ's native coordinates. X is mirrored for the subject's right side.
@@ -61,7 +62,7 @@ const paired = [
   [6, 2, 0.41, 1.46],
 ]
 const anchors = [...middle, ...paired.map(([g, x, y, z]) => [g, -x, y, z]), ...paired]
-export const regions = Object.entries(regionInjuries).map(([name, topics], id) => {
+export const regions = Object.entries(regionInjuries).map(([name, injuries], id) => {
   const [group, x, y, z] = anchors[id]
   const label = name
     .replace('Bicep ', 'Biceps ')
@@ -69,7 +70,7 @@ export const regions = Object.entries(regionInjuries).map(([name, topics], id) =
     .replace('Quad ', 'Quadriceps ')
     .replace(' Abs', ' abdomen')
     .replace(' - ', ' · ')
-  const entry = { id, name, label, topics, group, x, y, z }
+  const entry = { id, name, label, injuries, topics: regionTopics(name), group, x, y, z }
   groups[group].items.push(entry)
   return entry
 })

@@ -1,6 +1,6 @@
 # Peptide Map
 
-An interactive anatomy explorer and evidence library. The 79 model regions are approximate navigation landmarks. Related conditions are search terms. The app does not diagnose injuries, indicate injection sites or recommend therapy.
+An interactive anatomy explorer and evidence library. The 79 model regions are approximate navigation landmarks. Each region offers peptide research topics with example PubMed papers. Injury names are search terms. The app does not diagnose injuries, indicate injection sites or recommend therapy.
 
 ## Start
 
@@ -9,6 +9,8 @@ Use Node 18 or later and npm. Run `npm install` and `npm start`, then open http:
 - `index.html`, `css/atlas.css` and `js/app.js` supply the application shell and navigation.
 - `js/map.js` draws the local OBJ model with Three.js. The region list and library work without WebGL.
 - `js/anatomy.js` maps anchors to the ordered keys of `js/regions.js`. Preserve the order when editing topics. Region bookmarks use numeric IDs. Earlier saved locations are imported by name as region bookmarks.
+- `js/topics.js` pairs map landmarks with peptide topics and cited examples. Study labels apply to those papers only. Keep the full injury vocabulary in `js/regions.js` for lookup.
+- `js/peptide-search.mjs` builds provider queries for the API and outbound searches. PubMed and Europe PMC match the topic in the title or abstract and a recognized peptide name or family in the title. The server checks titles on all providers and also checks Semantic Scholar topic matches. This intentionally excludes some relevant papers that only mention peptides in the abstract. The filter identifies subject matter and cannot assess efficacy or safety.
 - `js/library.mjs` contains the compound summaries and links. After editing, run `npm run references` and include the regenerated reference index and BPC-157 dashboard. The standalone Python forecasting experiment writes separate simulation files.
 - `js/tools.js` contains arithmetic, unit conversion, journal, guided reading, local question lookup and contact UI. Journal data stays in local storage under the existing peptideJournal key. It is unencrypted. Do not use a shared browser for private records.
 - `api/research.js` and `api/contact.js` run on Vercel or through Express. No research credentials are distributed to clients. External searches send the query to the requested provider. Europe PMC can supply first-page results if another provider fails. The UI identifies the responding source and links to the original provider. Results are limited to 20 pages. Search results are cached briefly in memory.

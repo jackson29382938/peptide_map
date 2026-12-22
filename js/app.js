@@ -294,9 +294,9 @@ function vendors() {
   window.initializeCompaniesPanel()
 }
 function help() {
-  content.innerHTML = `<h3>Explore a region</h3><p>Tap a marker, select a point on the model or browse a region group. Left and right refer to the model’s own sides. Locations are approximate and do not identify injection sites. Related topics are search suggestions, not diagnoses.</p>
+  content.innerHTML = `<h3>Explore a region</h3><p>Tap a marker, select a point on the model or browse a region group. Left and right refer to the model’s own sides. Locations are approximate and do not identify injection sites. Each region links to peptide research on nearby structures or related tissues. Choose a peptide to search studies or open the example paper on PubMed.</p>
   <h3>Move around</h3><p>Drag sideways to rotate. Pinch, scroll or use + and − to zoom, then drag vertically to pan. On a keyboard, focus the model and use the arrow keys. Home resets the view.</p>
-  <h3>Find evidence</h3><p>Press / to search for a condition, region or compound. Use the arrow keys and Enter to choose a result. Research sends your terms to external databases. Leave out personal information.</p>
+  <h3>Find evidence</h3><p>Press / to search for a condition, region or compound. Use the arrow keys and Enter to choose a result. Research looks for a peptide name or family in each title and sends your terms to external databases. Leave out personal information.</p>
   <p>Bookmarks and journal entries stay in this browser and can be read by other users of this profile.</p>
   <div class="row wrap"><a href="/pages/references.html">References</a><a href="/pages/medical-disclaimer.html">Medical disclaimer</a><a href="/pages/link-disclaimer.html">Link disclaimer</a><button data-page="contact">Contact</button></div>`
 }

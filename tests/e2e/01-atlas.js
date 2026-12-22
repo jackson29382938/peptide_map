@@ -60,6 +60,31 @@ const base = process.env.BASE || 'http://localhost:3000'
     await p.keyboard.press('ArrowDown')
     await p.keyboard.press('Enter')
     await has('#browse h2', /Knee/)
+    assert.match(await p.locator('#browse .topic-row').first().innerText(), /BPC-157/)
+    assert.equal(await p.getAttribute('.research-link', 'data-study'), 'acl tear')
+    const papers = '**/api/research?*'
+    await p.route(papers, (route) =>
+      route.fulfill({
+        json: {
+          source: 'PubMed',
+          total: 1,
+          items: [
+            {
+              title: 'Collagen peptides and ligament tears',
+              peptide: 'collagen peptides',
+              url: 'https://pubmed.ncbi.nlm.nih.gov/42666580/',
+            },
+          ],
+        },
+      }),
+    )
+    await click('.research-link')
+    await p.waitForSelector('#papers .peptide-tag')
+    assert.equal(await p.inputValue('#studies input'), 'acl tear')
+    const url = new URL(await p.getAttribute('#papers .spread a', 'href'))
+    assert.match(url.searchParams.get('term'), /peptide\*\[ti\]/)
+    await close()
+    await p.unroute(papers)
     await click('[data-save]')
     await p.reload()
     await click('.actions [data-page=saved]')
@@ -77,7 +102,10 @@ const base = process.env.BASE || 'http://localhost:3000'
       for (const [id, label] of items) {
         await click('[data-region="' + id + '"]')
         assert.equal(await p.innerText('#browse h2'), label)
-        assert((await p.locator('#browse [data-study]').count()) > 0)
+        const topicCount = await p.locator('#browse .topic-row [data-study]').count()
+        assert(topicCount >= 2)
+        await count('#browse .topic-row a[href^="https://pubmed.ncbi.nlm.nih.gov/"]', topicCount)
+        await count('#browse .injuries', 1)
         await click('[data-return]')
         ids.add(id)
       }
@@ -85,6 +113,8 @@ const base = process.env.BASE || 'http://localhost:3000'
     }
     assert.equal(ids.size, 79)
     console.log('PASS all 79 region details')
+    await p.fill('#query', 'shoulder pain')
+    await has('#browse', /Rotator cuff/)
     await p.fill('#query', 'bpc 157')
     await click('#browse [data-entry=bpc157]')
     await click('#content [data-save]')
