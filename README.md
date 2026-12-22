@@ -1,63 +1,33 @@
-# Body Map Peptides
+# Peptide Map
 
-Interactive 3D body map for exploring peptide injection points, a peptides database, a reconstitution
-calculator, a recommendation quiz, vendor directory and live PubMed / Semantic Scholar search.
-**Educational only. Not medical advice.**
+An interactive anatomy explorer and evidence library. The 79 model regions are approximate navigation landmarks. Related conditions are search terms. The app does not diagnose injuries, indicate injection sites or recommend therapy.
 
-Live site: https://peptide-map.vercel.app/
+## Start
 
-## Run locally
+Use Node 18 or later and npm. Run `npm install` and `npm start`, then open http://localhost:3000/. A static file server alone cannot run contact or research requests.
 
-```bash
-npm install
-cp .env.example .env     # optional: SMTP settings for the contact form
-npm start                # http://localhost:3000
-```
+- `index.html`, `css/atlas.css` and `js/app.js` supply the application shell and navigation.
+- `js/map.js` draws the local OBJ model with Three.js. The region list and library work without WebGL.
+- `js/anatomy.js` maps anchors to the ordered keys of `js/regions.js`. Preserve the order when editing topics. Region bookmarks use numeric IDs. Earlier saved locations are imported by name as region bookmarks.
+- `js/library.mjs` contains the compound summaries and links. After editing, run `npm run references` and include the regenerated reference index and BPC-157 dashboard. The standalone Python forecasting experiment writes separate simulation files.
+- `js/tools.js` contains arithmetic, unit conversion, journal, guided reading, local question lookup and contact UI. Journal data stays in local storage under the existing peptideJournal key. It is unencrypted. Do not use a shared browser for private records.
+- `api/research.js` and `api/contact.js` run on Vercel or through Express. No research credentials are distributed to clients. External searches send the query to the requested provider. Europe PMC can supply first-page results if another provider fails. The UI identifies the responding source and links to the original provider. Results are limited to 20 pages. Search results are cached briefly in memory.
+- The legacy Express study discussion feature uses local SQLite. It is enabled by the Express server only. Review moderation and data retention before exposing discussion endpoints publicly. The static vendor directory is read-only. A separately hosted PHP/MySQL service can be enabled by configuring window.vendorApiBase before companies.js loads. Supply DB_HOST, DB_NAME, DB_USER, DB_PASS and ADMIN_TOKEN through the PHP environment or ignored php/config.local.php.
 
-`server.js` is an Express app that serves the static site and a few JSON APIs (analytics, study votes and
-comments, research cache). `api/contact.js` is the Vercel serverless function behind the contact form;
-`server.js` mounts the same handler locally.
+## Configuration
 
-## Project layout
+Copy .env.example to .env for local development. Use the hosting environment for deployments. Set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and, as needed, SMTP_FROM and CONTACT_TO. The form reports delivery failure when SMTP is unavailable. The direct email link uses the default mailbox. Update it too if changing the recipient.
 
-| Path | What it is |
-| --- | --- |
-| `index.html` | The whole single-page app (panels, calculators, static reference content) |
-| `js/` | App modules, loaded with plain `<script>` tags in dependency order (see the bottom of `index.html`) |
-| `js/vendor/` | Self-hosted three.js r128, OrbitControls, OBJLoader (pinned; do not edit) |
-| `css/styles.css`, `css/onboarding.css` | Hand-written styles with light/dark theme variables |
-| `css/tailwind.css` | **Generated** Tailwind utilities. Run `npm run build:css` after adding Tailwind classes |
-| `api/contact.js` | Contact form handler (SMTP via nodemailer) |
-| `php/` | Legacy PHP/MySQL backend for vendor ratings (not used on Vercel; see below) |
-| `test.py` | Data-science script that generates `BPC-157_interactive_dashboard.html` |
+PUBMED_API_KEY and SEMANTIC_SCHOLAR_API_KEY are optional. Anonymous Semantic Scholar searches may be throttled. Rotate any previously committed keys and database credentials before reusing these services. Removing old values from current files cannot revoke credentials in Git history.
 
-## End-to-end tests
+## Verification
 
-`tests/e2e/` drives the real UI in headless Chromium (every panel, calculator, search path, the 79 body
-regions, touch/mobile behaviour, the contact form, vendors, quiz, journal, onboarding, drag-resize...).
+Start the server, then run the following in another terminal.
 
-```bash
-npm install
-npx playwright install chromium      # or set CHROMIUM_PATH to an existing Chromium
-npm start &                          # serves http://localhost:3000 (set BASE to test another URL)
+```sh
+npx playwright install chromium
 npm run test:e2e
+node tests/live.mjs
 ```
 
-The research-search checks call the live PubMed API; everything else is self-contained.
-
-## Deploying to Vercel
-
-Set these environment variables for the contact form: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`
-(and optionally `SMTP_FROM`, `CONTACT_TO`). See `.env.example`.
-
-The vendor panel falls back to a read-only directory when the PHP ratings API (`php/api/companies.php`) is
-unreachable, which is always the case on Vercel. Ratings and comments need that backend to be hosted somewhere
-that runs PHP/MySQL and `API_BASE` in `js/companies.js` pointed at it.
-
-## Security notes
-
-- `js/config.js` contains PubMed / Semantic Scholar API keys that are shipped to every browser. Treat them as
-  public: rotate them, and prefer proxying through a server route.
-- `php/config.php` still contains the original database credentials as fallbacks. Rotate that password, then
-  move the new values into `php/config.local.php` (git-ignored) or environment variables and delete the fallbacks.
-- Adding or editing vendors through the PHP API requires an admin token (`ADMIN_TOKEN` env var or `define('ADMIN_TOKEN', ...)` in `php/config.local.php`). With no token configured, vendor writes are disabled. Ratings and comments remain open to everyone and are not rate limited.
+Set CHROMIUM_PATH to use an installed browser. Set BASE to test a different origin. Browser tests use local mocks for form submissions, study writes and provider failures. The separate live check requests NCBI citation metadata and exercises provider searches, filters, pagination and input validation. It prints the actual provider used for each query. Provider quotas and network availability can affect that check.

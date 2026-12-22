@@ -635,7 +635,9 @@ app.get('/robots.txt', (req, res) => {
     res.sendFile(path.join(__dirname, 'robots.txt'));
 });
 
-// Contact form endpoint: same handler Vercel runs for /api/contact
+// Reuse the serverless handlers and enable the local SQLite discussion routes.
+app.locals.studyDiscussion = true;
+app.get('/api/research', require('./api/research'));
 app.all('/api/contact', require('./api/contact'));
 
 // Study Interactions API Endpoints

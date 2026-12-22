@@ -1,5 +1,6 @@
 {
   "functions": {
+    "api/research.js": { "maxDuration": 25 },
     "api/contact.js": {
       "maxDuration": 10
     }

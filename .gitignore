@@ -36,3 +36,5 @@ Icon
 
 # Local PHP credentials override
 php/config.local.php
+
+*_simulation.html

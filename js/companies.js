@@ -1,35 +1,25 @@
 (function () {
   "use strict";
 
-  const API_BASE = "php/api";
+  const API_BASE = window.vendorApiBase;
 
   // Seed directory used when the ratings backend (PHP/MySQL) is unreachable, e.g. on the static
   // Vercel deployment. Read-only: no ratings, comments or edits.
   const FALLBACK_VENDORS = [
-    ["Peptide Sciences", "https://www.peptidesciences.com"],
-    ["Science.bio", "https://science.bio"],
-    ["Pure Rawz", "https://purerawz.com"],
     ["Limitless Life Nootropics (Limitless Biotech)", "https://www.limitlesslifenootropics.com"],
-    ["Soma Chems", "https://somachems.com"],
     ["Core Peptides", "https://www.corepeptides.com"],
     ["Biotech Peptides", "https://biotechpeptides.com"],
-    ["Phoenix Pharmaceuticals", "https://phoenixpeptide.com"],
     ["Bachem", "https://www.bachem.com"],
-    ["NuScience Peptides", "https://nusciencepeptides.com"],
-    ["Direct Peptides", "https://directpeptides.com"],
-    ["AmbioPharm", "https://www.ambiopharm.com"],
+    ["Direct Peptides", "https://directpeptides.shop"],
     ["PolyPeptide Group", "https://www.polypeptide.com"],
     ["Chinese Peptide Company", "https://www.chinesepeptide.com"],
     ["rPeptide", "https://www.rpeptide.com"],
-    ["AAPPTec", "https://www.aapptec.com"],
-    ["CPC Scientific", "https://www.cpcscientific.com"],
+    ["AAPPTec", "https://www.peptide.com"],
     ["BCN Peptides", "https://www.bcnpeptides.com"],
     ["Auspep", "https://www.auspep.com.au"],
-    ["GenScript", "https://www.genscript.com"],
     ["Advanced Peptides", "https://advancedpeptides.com"],
     ["QYAOBio (China Peptides)", "https://www.qyaobio.com"],
-    ["Synpeptide", "https://www.synpeptide.com"],
-    ["Synbio Technologies", "https://www.synbio-tech.com"],
+    ["Synbio Technologies", "https://synbio-tech.com"],
     ["Peptide Institute", "https://www.peptide.co.jp"],
     ["LifeTein", "https://www.lifetein.com"],
     ["Thermo Fisher Scientific", "https://www.thermofisher.com"],
@@ -75,127 +65,19 @@
   let expandedComments = new Set();
 
   // Elements
-  let panel, toggleBtn, listEl, filterInput, clearFilterBtn, addBtn;
-
-  // Function to adjust toggle button position based on open panels
-  function adjustTogglePosition() {
-    if (!toggleBtn) return;
-
-    let toggleLeft = 20;
-    if (typeof getLeftControlBase === "function") {
-      toggleLeft = getLeftControlBase();
-    }
-    toggleBtn.style.left = `${toggleLeft}px`;
-  }
-
-  function initCompaniesPanel() {
-    panel = document.getElementById("companies-panel");
-    toggleBtn = document.getElementById("companies-toggle");
-    listEl = document.getElementById("companies-list");
-    filterInput = document.getElementById("companies-filter");
-    clearFilterBtn = document.getElementById("companies-clear-filter");
-    addBtn = document.getElementById("companies-add");
-
-    if (
-      !panel ||
-      !toggleBtn ||
-      !listEl ||
-      !filterInput ||
-      !clearFilterBtn ||
-      !addBtn
-    ) {
-      console.warn("Companies panel elements missing");
-      return;
-    }
-
-    // Only set up listener if not already bound (to avoid duplicates)
-    if (!toggleBtn.__bound) {
-      toggleBtn.addEventListener("click", () => {
-        const wasCollapsed = panel.classList.contains("collapsed");
-
-        // Prefer centralized panel control to keep all toggles/panels in sync
-        const tabPanel = document.getElementById("tab-panel");
-        const tabToggle = document.getElementById("tab-toggle");
-        const studiesPanel = document.getElementById("studies-panel");
-        const studiesToggle = document.getElementById("studies-toggle");
-        const quizPanel = document.getElementById("quiz-panel");
-        const quizToggle = document.getElementById("quiz-toggle");
-        const calcPanel = document.getElementById("calc-panel");
-        const calcToggle = document.getElementById("calc-toggle");
-        const contactPanel = document.getElementById("contact-panel");
-        const contactToggle = document.getElementById("contact-toggle");
-        const newPanel = document.getElementById("new-panel");
-        const newPanelToggle = document.getElementById("new-panel-toggle");
-
-        if (typeof window.togglePanel === "function") {
-          window.togglePanel(panel, toggleBtn, [
-            { panel: tabPanel, toggle: tabToggle },
-            { panel: studiesPanel, toggle: studiesToggle },
-            { panel: quizPanel, toggle: quizToggle },
-            { panel: calcPanel, toggle: calcToggle },
-            { panel: contactPanel, toggle: contactToggle },
-            { panel: newPanel, toggle: newPanelToggle },
-          ]);
-        } else {
-          panel.classList.toggle("collapsed");
-          toggleBtn.textContent = wasCollapsed ? "✕" : "🏢";
-        }
-
-        if (wasCollapsed) loadVendors();
-
-        // Adjust toggle positions after panel state change
-        setTimeout(() => {
-          if (typeof window.updateFloatingControls === "function") {
-            window.updateFloatingControls();
-          } else {
-            adjustTogglePosition();
-          }
-        }, 50);
-      });
-      toggleBtn.__bound = true;
-    } else {
-      console.log('ℹ️ Companies toggle already bound, skipping duplicate listener');
-    }
-
-    filterInput.addEventListener("input", () => renderVendors());
-    clearFilterBtn.addEventListener("click", () => {
-      filterInput.value = "";
-      renderVendors();
-    });
-    addBtn.addEventListener("click", onAddVendor);
-
-    // Initial fetch if panel starts open
-    if (!panel.classList.contains("collapsed")) loadVendors();
-
-    // Set initial toggle button position
-    adjustTogglePosition();
-
-    // Listen for panel state changes from other panels
-    const observer = new MutationObserver(() => {
-      adjustTogglePosition();
-    });
-
-    const tabPanel = document.getElementById("tab-panel");
-    const studiesPanel = document.getElementById("studies-panel");
-    const newPanel = document.getElementById("new-panel");
-
-    if (tabPanel) {
-      observer.observe(tabPanel, {
-        attributes: true,
-        attributeFilter: ["class"],
-      });
-    }
-    if (studiesPanel) {
-      observer.observe(studiesPanel, {
-        attributes: true,
-        attributeFilter: ["class"],
-      });
-    }
-    if (newPanel) {
-      observer.observe(newPanel, {
-        attributes: true,
-        attributeFilter: ["class"],
-      });
+  let listEl,filterInput,addBtn;
+  function initCompaniesPanel(){
+    listEl=document.getElementById('companies-list')
+    filterInput=document.getElementById('companies-filter')
+    addBtn=document.getElementById('companies-add')
+    filterInput.oninput=renderVendors
+    document.getElementById('companies-clear-filter').onclick=()=>{filterInput.value='';renderVendors()}
+    addBtn.onclick=onAddVendor
+    if(API_BASE) loadVendors()
+    else {
+      offline=true
+      vendors=FALLBACK_VENDORS
+      renderVendors()
     }
   }
 
@@ -232,7 +114,7 @@
 
   function renderVendors() {
     if (addBtn) {
-      addBtn.disabled = offline;
+      addBtn.hidden = offline;
       addBtn.title = offline ? "Adding vendors is unavailable right now" : "Add vendor";
     }
     const data = getFiltered()
@@ -253,10 +135,7 @@
       return;
     }
 
-    const notice = offline
-      ? '<div class="no-results" style="margin-bottom:12px;padding:12px 16px;text-align:left;font-size:0.85rem;font-style:normal;">Community ratings and comments are unavailable right now, so this is the plain vendor directory. Listings are not endorsements and are not vetted for quality, legality or purity; see the Links Disclaimer.</div>'
-      : "";
-    listEl.innerHTML = notice + data.map((v) => (offline ? renderOfflineCard(v) : renderVendorCard(v))).join("");
+    listEl.innerHTML = data.map((v) => (offline ? renderOfflineCard(v) : renderVendorCard(v))).join("");
     // Attach handlers
     if (!offline) data.forEach((v) => attachCardHandlers(v.id));
   }
@@ -297,7 +176,7 @@
                 </div>
             </div>
             <div class="vendor-url-row">
-                <a href="${escapeHtml(safeHref(v.url))}" target="_blank" rel="noopener noreferrer" class="company-visit">${escapeHtml((v.url || "").replace(/^https?:\/\//i, ""))} 🔗</a>
+                <a href="${escapeHtml(safeHref(v.url))}" target="_blank" rel="noopener noreferrer" class="company-visit">${escapeHtml((v.url || "").replace(/^https?:\/\//i, ""))} ↗</a>
             </div>
         </div>`;
   }

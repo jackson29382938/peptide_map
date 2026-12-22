@@ -47,7 +47,7 @@ logging.basicConfig(
 
 # Set NCBI API key and email
 Entrez.email = "jackson29382938@gmail.com"
-Entrez.api_key = "564471c9e4ff8400a21fe4be32fcf6f4ef09"
+Entrez.api_key = os.getenv("PUBMED_API_KEY")
 
 
 class TimeSeriesDataset(Dataset):
@@ -486,7 +486,7 @@ def create_interactive_dashboard(df, preds, parameter, future_months, model_pred
     fig.update_yaxes(showgrid=True, gridwidth=1, gridcolor='#E5E5E5')
     
     # Save as HTML
-    html_file = f"{parameter}_interactive_dashboard.html"
+    html_file = f"{parameter}_simulation.html"
     fig.write_html(
         html_file,
         config={
@@ -1376,7 +1376,7 @@ class PubMedForecaster:
                 <h2>📁 Generated Files</h2>
                 <ul>
                     <li><strong>{self.parameter}_comprehensive_analysis.png</strong> - Static visualization</li>
-                    <li><strong>{self.parameter}_interactive_dashboard.html</strong> - Interactive dashboard</li>
+                    <li><strong>{self.parameter}_simulation.html</strong> - Interactive dashboard</li>
                     <li><strong>{self.parameter}_historical_data.csv</strong> - Historical data</li>
                     <li><strong>{self.parameter}_predictions.csv</strong> - Forecast predictions</li>
                     <li><strong>{self.parameter}_model_metrics.csv</strong> - Model performance</li>

@@ -1,12 +1,12 @@
 {
   "name": "body-peptide-map-analytics",
   "version": "1.0.0",
-  "description": "Body Peptide Map with Analytics Tracking",
+  "description": "Interactive anatomy and peptide research library",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "build:css": "tailwindcss -c tailwind.config.js -i css/tailwind.src.css -o css/tailwind.css --minify",
+    "references": "node scripts/references.mjs",
     "test:e2e": "node tests/e2e/run-all.js"
   },
   "keywords": [
@@ -25,7 +25,6 @@
   },
   "devDependencies": {
     "nodemon": "^3.0.1",
-    "tailwindcss": "^3.4.17",
     "playwright": "^1.56.1"
   },
   "engines": {

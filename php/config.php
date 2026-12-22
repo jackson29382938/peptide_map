@@ -5,17 +5,17 @@
 // Database credentials. Prefer overriding these without editing this tracked file:
 //   * create php/config.local.php (git-ignored) that define()s DB_HOST / DB_NAME / DB_USER / DB_PASS, or
 //   * set DB_HOST / DB_NAME / DB_USER / DB_PASS environment variables.
-// The literal values below are the original defaults and should be rotated and then removed.
+// No database credentials are bundled with this application.
 if (file_exists(__DIR__ . '/config.local.php')) {
     require_once __DIR__ . '/config.local.php';
 }
-if (!defined('DB_HOST')) define('DB_HOST', getenv('DB_HOST') ?: 'sql304.infinityfree.com');
-if (!defined('DB_NAME')) define('DB_NAME', getenv('DB_NAME') ?: 'if0_40377460_common_clicks');
-if (!defined('DB_USER')) define('DB_USER', getenv('DB_USER') ?: 'if0_40377460');
+if (!defined('DB_HOST')) define('DB_HOST', getenv('DB_HOST') ?: '');
+if (!defined('DB_NAME')) define('DB_NAME', getenv('DB_NAME') ?: '');
+if (!defined('DB_USER')) define('DB_USER', getenv('DB_USER') ?: '');
 // Shared secret required to add or edit vendors (ratings/comments stay open). Leave empty to disable
 // vendor writes entirely. Set in php/config.local.php or the ADMIN_TOKEN environment variable.
 if (!defined('ADMIN_TOKEN')) define('ADMIN_TOKEN', getenv('ADMIN_TOKEN') ?: '');
-if (!defined('DB_PASS')) define('DB_PASS', getenv('DB_PASS') ?: 'IBraverest1');
+if (!defined('DB_PASS')) define('DB_PASS', getenv('DB_PASS') ?: '');
 
 // Create database connection
 function getDBConnection() {

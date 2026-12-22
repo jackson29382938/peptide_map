@@ -5,7 +5,10 @@ index.php
 test.py
 .github/
 .vscode/
-tailwind.config.js
-css/tailwind.src.css
 README.md
 tests/
+
+*.db
+*.db-*
+*_simulation.html
+scripts/
