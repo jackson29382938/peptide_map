@@ -1,13 +1,46 @@
 name: Mirror to GitLab
-on: [push, delete]
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gitlab-production
+  cancel-in-progress: false
+
 jobs:
   mirror:
+    if: github.ref == 'refs/heads/main' && !github.event.deleted
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
+          # A queued run or retry should always publish the newest main.
+          ref: main
           fetch-depth: 0
-      - uses: pixta-dev/repository-mirroring-action@v1
-        with:
-          # Fixed format: https://username:token@gitlab.com/username/repo.git
-          target_repo_url: https://jackson29382938:${{ secrets.GITLAB_TOKEN }}@gitlab.com/jackson29382938/peptide_map.git
+          persist-credentials: false
+      - name: Fast-forward GitLab main and verify the commit
+        shell: bash
+        env:
+          DEPLOY_KEY: ${{ secrets.GITLAB_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          dir=$(mktemp -d)
+          trap 'rm -rf -- "$dir"' EXIT
+          printf '%s\n' "${DEPLOY_KEY:?Missing GITLAB_DEPLOY_KEY}" | tr -d '\r' > "$dir/key"
+          unset DEPLOY_KEY
+          # https://docs.gitlab.com/user/gitlab_com/#ssh-host-keys-fingerprints
+          echo 'gitlab.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAfuCHKVTjquxvt6CM6tdG4SLp1Btn/nOeHHE5UOzRdf' > "$dir/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $dir/key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$dir/known_hosts"
+          remote=git@gitlab.com:jackson29382938/peptide_map.git
+          git push "$remote" HEAD:refs/heads/main
+          expected=$(git rev-parse HEAD)
+          actual=$(git ls-remote --exit-code "$remote" refs/heads/main | cut -f1)
+          test "$actual" = "$expected"
+          echo "Verified GitLab main at $actual"
