@@ -12,4 +12,4 @@ tests/
 *.db
 *.db-*
 *_simulation.html
-scripts/
+scripts/references.mjs

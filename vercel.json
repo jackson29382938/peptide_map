@@ -1,4 +1,8 @@
 {
+  "framework": null,
+  "installCommand": "npm install --omit=dev --ignore-scripts --no-audit --no-fund",
+  "buildCommand": "node scripts/build-site.cjs",
+  "outputDirectory": "public",
   "functions": {
     "api/research.js": { "maxDuration": 25 },
     "api/contact.js": {
