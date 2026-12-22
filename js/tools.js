@@ -141,9 +141,24 @@ export function journal() {
   }
 }
 
-export function contact() {
-  target().innerHTML = `<p>Report a broken link, request a correction or share feedback. Please leave out personal health information.</p><p><a href="mailto:bodymappeptide@gmail.com">Email directly</a> or use the form below.</p>
-  <form id="contact" class="stack"><label>Email<input type="email" name="email" required maxlength="254" autocomplete="email"></label>
+export async function contact() {
+  target().innerHTML = `<p>Report a broken link, request a correction or share feedback. Please leave out personal health information.</p>
+    <p>Email <a href="mailto:bodymappeptide@gmail.com">bodymappeptide@gmail.com</a></p>
+    <div id="contactOptions" role="status">Checking form availability…</div>`
+  const options = $('#contactOptions')
+  try {
+    const response = await fetch('/api/contact', { signal: AbortSignal.timeout(5000) })
+    if (!response.ok || !(await response.json()).formAvailable) {
+      options.textContent = 'Use the link above to open your email app, or copy the address into your email service.'
+      return
+    }
+  } catch {
+    options.textContent = 'The form is temporarily unavailable. Please email us directly.'
+    return
+  }
+  if (!options.isConnected) return
+  options.removeAttribute('role')
+  options.innerHTML = `<form id="contact" class="stack"><label>Email<input type="email" name="email" required maxlength="254" autocomplete="email"></label>
   <label>Message<textarea name="message" required minlength="10" maxlength="5000" rows="6"></textarea></label>
   <input name="website" hidden autocomplete="off"><button class="primary">Send message</button><output></output></form>`
   const form = $('#contact'),

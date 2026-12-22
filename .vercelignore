@@ -2,6 +2,7 @@
 php/
 analytics.php
 index.php
+server.js
 test.py
 .github/
 .vscode/

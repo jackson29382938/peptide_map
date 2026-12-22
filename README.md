@@ -16,7 +16,7 @@ Use Node 18 or later and npm. Run `npm install` and `npm start`, then open http:
 
 ## Configuration
 
-Copy .env.example to .env for local development. Use the hosting environment for deployments. Set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and, as needed, SMTP_FROM and CONTACT_TO. The form reports delivery failure when SMTP is unavailable. The direct email link uses the default mailbox. Update it too if changing the recipient.
+Copy .env.example to .env for local development. Use the hosting environment for deployments. Set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and, as needed, SMTP_FROM and CONTACT_TO. The contact panel offers direct email and only shows the form when SMTP is configured. The direct email link uses the default mailbox. Update it too if changing the recipient.
 
 PUBMED_API_KEY and SEMANTIC_SCHOLAR_API_KEY are optional. Anonymous Semantic Scholar searches may be throttled. Rotate any previously committed keys and database credentials before reusing these services. Removing old values from current files cannot revoke credentials in Git history.
 

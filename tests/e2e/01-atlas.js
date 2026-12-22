@@ -169,7 +169,9 @@ const base = process.env.BASE || 'http://localhost:3000'
     await click('#companies-clear-filter')
     await count('.company-card', 22)
     await close()
-    await p.route('**/api/contact', (r) => r.fulfill({ json: { success: true } }))
+    await p.route('**/api/contact', (r) =>
+      r.fulfill({ json: r.request().method() === 'GET' ? { formAvailable: true } : { success: true } }),
+    )
     await click('footer button')
     await p.fill('[name=email]', 'test@example.org')
     await p.fill('[name=message]', 'Testing contact')

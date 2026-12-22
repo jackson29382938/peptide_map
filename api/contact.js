@@ -46,7 +46,7 @@ module.exports = async (req, res) => {
         res.setHeader('Access-Control-Allow-Origin', origin);
         res.setHeader('Vary', 'Origin');
     }
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     res.setHeader('Cache-Control', 'no-store');
 
@@ -54,8 +54,12 @@ module.exports = async (req, res) => {
         return res.status(204).end();
     }
 
+    const configured = Boolean(process.env.SMTP_HOST || process.env.SMTP_USER);
+    if (req.method === 'GET') {
+        return res.status(200).json({ formAvailable: configured });
+    }
     if (req.method !== 'POST') {
-        res.setHeader('Allow', 'POST, OPTIONS');
+        res.setHeader('Allow', 'GET, POST, OPTIONS');
         return res.status(405).json({ error: 'Method not allowed' });
     }
 
@@ -89,7 +93,7 @@ module.exports = async (req, res) => {
         return res.status(429).json({ error: 'Too many messages. Please wait a minute and try again.' });
     }
 
-    if (!process.env.SMTP_HOST && !process.env.SMTP_USER) {
+    if (!configured) {
         console.warn('SMTP not configured - contact email cannot be sent');
         return res.status(500).json({ error: 'Email service not configured. Please try again later.' });
     }

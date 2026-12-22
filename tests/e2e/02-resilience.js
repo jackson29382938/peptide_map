@@ -69,8 +69,17 @@ const base = process.env.BASE || 'http://localhost:3000'
     assert.equal(actions[1].comment_text, 'Mock comment')
     assert.equal(await p.locator('#papers b').count(), 0)
     await p.click('#close')
+    await p.route('**/api/contact', (r) => r.fulfill({ json: { formAvailable: false } }))
+    await p.click('footer button')
+    await p.waitForSelector('#contactOptions:has-text("email app")')
+    assert(await p.isVisible('a[href^="mailto:"]'))
+    assert.equal(await p.locator('#contact button').count(), 0)
+    await p.click('#close')
+    await p.unroute('**/api/contact')
     await p.route('**/api/contact', (r) =>
-      r.fulfill({ status: 429, json: { error: 'Too many requests' } }),
+      r.request().method() === 'GET'
+        ? r.fulfill({ json: { formAvailable: true } })
+        : r.fulfill({ status: 429, json: { error: 'Too many requests' } }),
     )
     await p.click('footer button')
     await p.fill('[name=email]', 'person@example.com')
