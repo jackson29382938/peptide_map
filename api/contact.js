@@ -1,7 +1,11 @@
 // Vercel serverless function for the contact form
 const nodemailer = require('nodemailer');
 
-const RECIPIENT = process.env.CONTACT_TO || 'bodymappeptide@gmail.com';
+// Keep production in sync with the published address even if CONTACT_TO is stale.
+const SITE_INBOX = 'bodymappeptides@gmail.com';
+const RECIPIENT = process.env.VERCEL_ENV === 'production'
+    ? SITE_INBOX
+    : process.env.CONTACT_TO?.trim() || SITE_INBOX;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_EMAIL = 254;
 const MIN_MESSAGE = 10;

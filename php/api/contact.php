@@ -49,7 +49,7 @@ try {
     }
     
     // Recipient email
-    $to = 'bodymappeptide@gmail.com';
+    $to = 'bodymappeptides@gmail.com';
     
     // Email subject
     $subject = 'Contact Form Submission from Peptide Map';

@@ -93,8 +93,12 @@ const base = process.env.BASE || 'http://localhost:3000'
     await p.selectOption('#add', 'semaglutide')
     await count('.compare article', 3)
     assert(await p.isDisabled('#add'))
+    assert(await p.locator('#clearCompare:focus').count())
     await click('[data-remove=tb500]')
     await count('.compare article', 2)
+    await click('#clearCompare')
+    await count('.compare article', 0)
+    assert(await p.isEnabled('#add'))
     await close()
     await click('nav [data-page=library]')
     await count('#entries button', 34)
@@ -108,11 +112,25 @@ const base = process.env.BASE || 'http://localhost:3000'
       .evaluateAll((nodes) => nodes.map((b) => b.dataset.entry))) {
       await click('#entries [data-entry="' + id + '"]')
       assert((await p.locator('#content article a[href^="https://"]').count()) > 0, id)
+      if (id === 'semaglutide') {
+        await has('.trial', /14\.9%/)
+        await has('.trial', /2\.4%/)
+      }
       await click('#previous')
     }
     await close()
     console.log('PASS library filters, 34 cited entries and comparison')
-    await tool('calculator')
+    await click('#tools')
+    await p.keyboard.press('ArrowDown')
+    assert.equal(await p.getAttribute('#menu :focus', 'data-page'), 'calculator')
+    await p.keyboard.press('Enter')
+    await p.fill('[name=mass]', '5')
+    await p.fill('[name=volume]', '2')
+    await has('#calc output', /Concentration.*2.5 mg\/mL/)
+    await click('[aria-controls=units]')
+    assert(await p.isHidden('#calc'))
+    await click('[aria-controls=calc]')
+    assert.equal(await p.inputValue('[name=mass]'), '5')
     for (const [name, val] of Object.entries({ mass: '5', volume: '2', amount: '250' }))
       await p.fill('[name=' + name + ']', val)
     await has('#calc output', /2.5 mg\/mL · 0.1 mL · 10 U-100/)
@@ -128,6 +146,7 @@ const base = process.env.BASE || 'http://localhost:3000'
     assert(await p.isDisabled('#more'))
     await click('[type=reset]')
     await count('#solutions article', 1)
+    await click('[aria-controls=units]')
     for (const [from, to, factor] of [
       ['mg', 'mcg', 1000],
       ['ml', 'marks', 100],
@@ -137,7 +156,10 @@ const base = process.env.BASE || 'http://localhost:3000'
       await p.fill('[name=' + to + ']', '5')
       assert.equal(await p.inputValue('[name=' + from + ']'), String(5 / factor))
     }
+    await click('#units [type=reset]')
+    assert.equal(await p.inputValue('[name=marks]'), '')
     await close()
+    assert(await p.locator('#tools:focus').count())
     await tool('journal')
     await p.selectOption('[name=peptide]', 'bpc157')
     await p.fill('[name=notes]', '=1+1')
@@ -170,7 +192,9 @@ const base = process.env.BASE || 'http://localhost:3000'
     await count('.company-card', 22)
     await close()
     await p.route('**/api/contact', (r) =>
-      r.fulfill({ json: r.request().method() === 'GET' ? { formAvailable: true } : { success: true } }),
+      r.fulfill({
+        json: r.request().method() === 'GET' ? { formAvailable: true } : { success: true },
+      }),
     )
     await click('footer button')
     await p.fill('[name=email]', 'test@example.org')
@@ -179,7 +203,11 @@ const base = process.env.BASE || 'http://localhost:3000'
     await p.waitForSelector('output:has-text("sent")')
     await close()
     console.log('PASS calculator, conversions, journal, lookup, quiz, vendors and mocked contact')
-    const paper = { title: 'Test study', year: 2020, url: 'https://pubmed.ncbi.nlm.nih.gov/42885452/' }
+    const paper = {
+      title: 'Test study',
+      year: 2020,
+      url: 'https://pubmed.ncbi.nlm.nih.gov/42885452/',
+    }
     await p.route('**/api/research?*', (r) =>
       r.fulfill({ json: { source: 'PubMed', total: 11, items: Array(10).fill(paper) } }),
     )
@@ -229,6 +257,14 @@ const base = process.env.BASE || 'http://localhost:3000'
         await m.tap('#mobile')
         await m.tap('#menu [data-page=library]')
         await m.waitForSelector('#entries')
+        await m.tap('#close')
+        await m.tap('#mobile')
+        await m.tap('#menu [data-page=calculator]')
+        for (const id of ['calc', 'units']) {
+          await m.tap('[aria-controls=' + id + ']')
+          assert(await m.isVisible('#' + id))
+          assert(await m.locator('#content').evaluate((el) => el.scrollWidth <= el.clientWidth))
+        }
       }
       await m.close()
     }

@@ -16,7 +16,13 @@ Use Node 18 or later and npm. Run `npm install` and `npm start`, then open http:
 
 ## Configuration
 
-Copy .env.example to .env for local development. Use the hosting environment for deployments. Set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and, as needed, SMTP_FROM and CONTACT_TO. The contact panel offers direct email and only shows the form when SMTP is configured. The direct email link uses the default mailbox. Update it too if changing the recipient.
+Copy .env.example to .env for local development. Use the hosting environment for deployments. Set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and, as needed, SMTP_FROM. The contact panel offers direct email and only shows the form when SMTP is configured. Vercel production uses bodymappeptides@gmail.com. For local and preview testing, set CONTACT_TO to override the recipient. Keep the address in api/contact.js, js/tools.js and php/api/contact.php in sync.
+
+## Production deployment
+
+GitHub Actions mirrors pushes to main into the GitLab project jackson29382938/peptide_map. GitLab triggers the Vercel production deployment. The mirror uses the GITLAB_DEPLOY_KEY repository secret and the project’s write-enabled “Peptide Map GitHub Actions” deploy key, explicitly allowed on protected main. To rotate it, add the replacement public key to the same project and branch rule, replace the GitHub secret and verify a successful run before revoking the old key. Keep private keys out of the repository.
+
+The workflow checks that GitLab has the same commit after pushing. It never force pushes or propagates branch deletions. If main has diverged, reconcile the histories on GitHub first. To retry the latest commit, run “Mirror to GitLab” manually on main. Verify the subsequent Vercel deployment separately.
 
 PUBMED_API_KEY and SEMANTIC_SCHOLAR_API_KEY are optional. Anonymous Semantic Scholar searches may be throttled. Rotate any previously committed keys and database credentials before reusing these services. Removing old values from current files cannot revoke credentials in Git history.
 

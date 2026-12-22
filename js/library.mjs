@@ -11,6 +11,24 @@ const concern = 'FDA safety review',
   other = 'Related compound'
 const med = (id) => 'https://medlineplus.gov/druginfo/meds/' + id + '.html'
 const papers = {
+  11673763: 'Heffernan · Int J Obes Relat Metab Disord (2001)',
+  31599840: 'Kingsberg · Obstet Gynecol (2019)',
+  16352683: 'Teichman · J Clin Endocrinol Metab (2006)',
+  34827486: 'Sun · Brain Sci (2021)',
+  1299794: 'Bes · Neuropsychobiology (1992)',
+  12937682: 'Khavinson · Bull Exp Biol Med (2003)',
+  15855572: 'DeFronzo · Diabetes Care (2005)',
+  18061177: 'Dalmasso · Gastroenterology (2008)',
+  34687253: 'Mahlapuu · Wound Repair Regen (2021)',
+  8637402: 'Dorr · Life Sci (1996)',
+  34520826: 'Woodhead · Biochim Biophys Acta Gen Subj (2021)',
+  37366315: 'Jastreboff · N Engl J Med (2023)',
+  18454096: 'Zozulia · Zh Nevrol Psikhiatr Im S S Korsakova (2008)',
+  33567185: 'Wilding · N Engl J Med (2021)',
+  30225715: 'Lebedeva · Bull Exp Biol Med (2018)',
+  12581423: 'Philp · Wound Repair Regen (2003)',
+  39814420: 'Wu · BMJ (2025)',
+  35658024: 'Jastreboff · N Engl J Med (2022)',
   39161060: 'Babula · Diabetes Obes Metab (2024)',
   25387363: 'Brines · Mol Med (2015)',
   42885452: 'Poolton · Acta Orthop Belg (2026)',
@@ -27,13 +45,44 @@ const papers = {
   18427285: 'Pettersen · J Cardiovasc Pharmacol (2008)',
   15003367: 'Goya · Peptides (2004)',
 }
+// Mean percentage of baseline weight lost in each randomized group.
+// Keep the placebo arm first. The first citation in each profile is the source.
+export const weightTrials = {
+  semaglutide: {
+    weeks: 68,
+    groups: [
+      ['Placebo', 2.4],
+      ['2.4 mg', 14.9],
+    ],
+  },
+  tirzepatide: {
+    weeks: 72,
+    groups: [
+      ['Placebo', 3.1],
+      ['5 mg', 15.0],
+      ['10 mg', 19.5],
+      ['15 mg', 20.9],
+    ],
+  },
+  retatrutide: {
+    weeks: 48,
+    groups: [
+      ['Placebo', 2.1],
+      ['1 mg', 8.7],
+      ['4 mg', 17.1],
+      ['8 mg', 22.8],
+      ['12 mg', 24.2],
+    ],
+  },
+}
+
 export const entries = [
   [
     '5-amino-1mq',
     '5-Amino-1MQ',
     '5A1MQ · NNMT inhibitor',
     other,
-    'Researchers studied this small molecule in mice with diet-induced obesity. That research cannot establish weight loss in humans.',
+    'In mice with diet-induced obesity, 5-Amino-1MQ limited fat gain, improved insulin sensitivity and reduced liver fat. Whether it helps people lose weight remains unknown.',
     39161060,
   ],
   [
@@ -41,7 +90,9 @@ export const entries = [
     'AOD-9604',
     'AOD 9604',
     concern,
-    'FDA found little safety information and reports of serious events. Whether the compound caused those events is unclear.',
+    'In mice with obesity, AOD-9604 increased fat burning and slowed weight gain. In a trial of 536 people with obesity, weight loss at 12 weeks did not differ significantly from placebo. FDA cites limited safety data and serious events with unclear causes.',
+    ['FDA · Obesity trial review', 'https://www.fda.gov/media/183584/download#page=27'],
+    11673763,
     safety,
   ],
   [
@@ -49,7 +100,7 @@ export const entries = [
     'ARA-290',
     'Cibinetide',
     human,
-    'A phase II trial studied this erythropoietin-derived peptide in people with type 2 diabetes and neuropathic symptoms.',
+    'People with type 2 diabetes who received ARA-290 in a phase 2 trial reported significantly fewer neuropathic symptoms over time. Blood sugar control also improved. Longer studies are needed to see whether relief lasts.',
     25387363,
   ],
   [
@@ -57,7 +108,7 @@ export const entries = [
     'BPC-157',
     'Body protective compound 157',
     concern,
-    'Most evidence for injury recovery comes from animal research. A systematic review found only three small human studies across different uses. Clinical benefit and safe dosing for injury recovery remain uncertain.',
+    'Most participants in small studies of knee pain and bladder symptoms reported relief. A review found only three uncontrolled studies with 30 people in total and rated the evidence very low certainty. Whether BPC-157 speeds injury recovery in people remains unknown.',
     42885452,
     safety,
   ],
@@ -66,7 +117,8 @@ export const entries = [
     'Bremelanotide',
     'PT-141 · Vyleesi',
     medicine,
-    'Used for acquired, generalized hypoactive sexual desire disorder in certain premenopausal women. The indication excludes symptoms explained by another condition, medication or relationship problems.',
+    'In two phase 3 trials, premenopausal women with acquired, generalized hypoactive sexual desire disorder reported significantly greater improvements in desire and related distress with bremelanotide than with placebo. Nausea, flushing and headache were more common with treatment. The indication excludes symptoms caused by illness, medication or relationship problems.',
+    31599840,
     med('a619054'),
   ],
   [
@@ -74,7 +126,8 @@ export const entries = [
     'CJC-1295',
     'CJC 1295',
     concern,
-    'This compound affects growth hormone signaling. FDA describes reports of fast heart rate and a systemic reaction involving widening of blood vessels.',
+    'In healthy adults, long-acting CJC-1295 raised average growth hormone levels twofold to tenfold for at least six days. The study measured hormone levels, leaving effects on strength and recovery uncertain. FDA cites reports of a rapid heartbeat and widespread blood vessel dilation.',
+    16352683,
     safety,
     43209787,
   ],
@@ -83,7 +136,8 @@ export const entries = [
     'CJC-1295 / Ipamorelin',
     'Combination',
     concern,
-    'Both compounds affect growth hormone signaling. Research on individual compounds does not establish the safety or effectiveness of a blend.',
+    'Researchers study both compounds for their ability to stimulate growth hormone release. CJC-1295 alone produced sustained hormone increases in healthy adults. The benefits and risks of combining it with ipamorelin remain unclear.',
+    16352683,
     43209787,
     safety,
   ],
@@ -92,7 +146,8 @@ export const entries = [
     'Dihexa',
     'Dihexa acetate',
     concern,
-    'FDA reports a lack of human exposure data for drug products containing dihexa acetate. Human risks remain uncertain.',
+    'Dihexa improved performance on a learning and memory task in a mouse model of Alzheimer’s disease. FDA reports a lack of human exposure data for dihexa acetate drug products.',
+    34827486,
     safety,
   ],
   [
@@ -100,7 +155,8 @@ export const entries = [
     'DSIP',
     'Emideltide · Delta sleep-inducing peptide',
     concern,
-    'FDA highlights uncertainty about effects in people and concerns about immune reactions to compounded preparations.',
+    'In a trial of 16 people with chronic insomnia, participants receiving DSIP fell asleep sooner and spent more time asleep while in bed than those receiving placebo. Effects were small and perceived sleep quality did not improve. FDA flags safety uncertainties.',
+    1299794,
     safety,
   ],
   [
@@ -108,7 +164,8 @@ export const entries = [
     'Epitalon',
     'Epithalon',
     concern,
-    'FDA reports insufficient safety data for compounded epitalon. This source does not establish an anti-aging benefit.',
+    'Epithalon activated telomerase and lengthened telomeres in cultured human cells. Whether this affects healthy aging in people is unknown. FDA reports insufficient safety data for compounded epitalon.',
+    12937682,
     safety,
   ],
   [
@@ -116,7 +173,8 @@ export const entries = [
     'Exenatide',
     'Byetta · Bydureon · GLP-1',
     medicine,
-    'Used alongside diet and exercise to improve blood sugar in some people with type 2 diabetes. Formulations have different instructions.',
+    'In a 30-week trial of people with type 2 diabetes taking metformin, average HbA1c fell by 0.40 to 0.78 percentage points with exenatide and rose by 0.08 points with placebo. The difference was statistically significant. Formulations have different instructions.',
+    15855572,
     med('a605034'),
   ],
   [
@@ -124,7 +182,7 @@ export const entries = [
     'GHK-Cu',
     'Copper tripeptide',
     lab,
-    'Researchers studied this copper complex in cultured skin cells. Cell culture results cannot predict how a particular product will perform in people.',
+    'GHK-Cu increased levels of MMP-2, an enzyme involved in tissue remodeling, in cultured skin cells. This finding helps explain interest in skin repair. Visible benefits from specific skincare products require human studies.',
     11045606,
   ],
   [
@@ -132,7 +190,7 @@ export const entries = [
     'Glutathione',
     'GSH',
     lab,
-    'A naturally occurring tripeptide involved in antioxidant defenses. Its cellular role alone cannot establish a benefit from supplementation.',
+    'Glutathione helps cells neutralize reactive molecules and protect against oxidative damage. Researchers are studying how these defenses change with age. Benefits of supplements depend on the product and population studied.',
     37683986,
   ],
   [
@@ -140,7 +198,7 @@ export const entries = [
     'Hexarelin',
     'Examorelin',
     human,
-    'A study in healthy participants measured growth hormone release. A change in hormone levels alone does not demonstrate a benefit to strength or recovery.',
+    'Hexarelin triggered a rapid rise in growth hormone in a study of 12 healthy men. Average peak levels ranged from 26.9 to 55.0 ng/mL across active groups versus 3.9 ng/mL with placebo. The study did not measure strength or recovery.',
     7957536,
   ],
   [
@@ -148,7 +206,7 @@ export const entries = [
     'IGF-1 LR3',
     'Long R3 IGF-I',
     lab,
-    'A modified form of insulin-like growth factor studied in cell culture. This research does not establish safety for human performance enhancement.',
+    'This modified growth factor supported cell growth and survival at lower concentrations than insulin in laboratory cultures. Its value in cell production does not establish a safe way to improve athletic performance.',
     17172665,
   ],
   [
@@ -156,7 +214,7 @@ export const entries = [
     'Kisspeptin-10',
     'Kisspeptin 10',
     human,
-    'A small study in men examined the effect on luteinizing hormone release. Clinical outcomes such as fertility require separate evidence.',
+    'In healthy men, kisspeptin-10 stimulated luteinizing hormone release. At the strongest response tested, average levels rose from 4.1 to 12.4 IU/L in 30 minutes. The study did not measure fertility outcomes.',
     21632807,
   ],
   [
@@ -164,7 +222,8 @@ export const entries = [
     'KPV',
     'Lysine–proline–valine',
     concern,
-    'FDA reports a lack of human exposure data for KPV drug products. Safety in people remains uncertain.',
+    'KPV reduced intestinal inflammation in mouse models of colitis and dampened inflammatory signals in cultured cells. FDA reports a lack of human exposure data for KPV drug products.',
+    18061177,
     safety,
   ],
   [
@@ -172,7 +231,8 @@ export const entries = [
     'LL-37',
     'Cathelicidin',
     concern,
-    'FDA raises concerns about immune reactions and limited human safety data for compounded LL-37.',
+    'A trial of LL-37 found no statistically significant improvement in venous leg ulcer healing overall. An exploratory analysis suggested better healing in people with large ulcers. That finding needs confirmation. FDA flags immune reactions as a potential risk.',
+    34687253,
     safety,
   ],
   [
@@ -180,7 +240,8 @@ export const entries = [
     'Melanotan II',
     'MT-II · Melanotan 2',
     concern,
-    'FDA cites serious adverse event reports involving melanotan II. Case reports alone cannot establish cause or frequency.',
+    'Two of three volunteers in an early study developed increased skin pigmentation. Participants also reported nausea. FDA cites serious adverse events, and the pilot was too small to estimate those risks.',
+    8637402,
     safety,
   ],
   [
@@ -188,7 +249,7 @@ export const entries = [
     'MK-677',
     'Ibutamoren',
     other,
-    'A growth hormone secretagogue. A randomized trial in Alzheimer’s disease found no clinical benefit on disease progression.',
+    'MK-677 increased blood levels of the growth factor IGF-1 by 72.9% after a year in an Alzheimer’s trial. Despite that biological effect, the trial found no significant slowing of disease progression.',
     19015485,
   ],
   [
@@ -196,7 +257,8 @@ export const entries = [
     'MOTS-c',
     'MOTS C',
     concern,
-    'FDA flags potential immune reactions and gaps in human safety information for compounded MOTS-c.',
+    'MOTS-c improved exercise capacity in both young and older mice. Researchers are studying its role in the body’s response to exercise. Benefits in people remain uncertain, and FDA flags possible immune reactions to compounded products.',
+    34520826,
     safety,
   ],
   [
@@ -204,7 +266,7 @@ export const entries = [
     'NAD+',
     'Nicotinamide adenine dinucleotide',
     other,
-    'This coenzyme participates in energy metabolism and cell signaling. Its biological role alone cannot establish anti-aging effects from a product.',
+    'Cells use NAD+ to turn nutrients into energy and regulate signaling. Researchers are investigating ways to maintain NAD+ levels with age. Raising a biomarker alone cannot show that a product slows aging.',
     39693020,
   ],
   [
@@ -212,7 +274,8 @@ export const entries = [
     'Retatrutide',
     'LY3437943 · GIP / GLP-1 / glucagon',
     human,
-    'A phase II trial evaluated this triple receptor agonist in type 2 diabetes. FDA warns about unapproved products sold for weight loss.',
+    'In a phase 2 obesity trial with 338 adults, average weight loss at 24 weeks ranged from 7.2% to 17.5% with retatrutide versus 1.6% with placebo. At 48 weeks, a secondary endpoint, the range was 8.7% to 24.2% versus 2.1% with placebo. Digestive side effects were common. FDA warns against unapproved weight-loss products.',
+    37366315,
     37385280,
     glp,
   ],
@@ -221,7 +284,8 @@ export const entries = [
     'Selank',
     'Selank acetate · TP-7',
     concern,
-    'FDA highlights the limited safety information available for selank acetate and concerns about immune responses.',
+    'A small study of 62 patients reported similar anxiety relief with Selank and medazepam. The study lacked a placebo group and cannot establish that the treatments work equally well. FDA highlights gaps in safety data for compounded Selank.',
+    18454096,
     safety,
   ],
   [
@@ -229,7 +293,8 @@ export const entries = [
     'Semaglutide',
     'Ozempic · Wegovy · Rybelsus · GLP-1',
     medicine,
-    'Prescription products have specific indications, including type 2 diabetes or long-term weight management in eligible patients. Check the exact formulation. Compounded versions lack FDA approval.',
+    'In STEP 1, 1,961 adults with overweight or obesity and no diabetes took part. Participants lost an average of 14.9% of their weight with semaglutide versus 2.4% with placebo over 68 weeks. Both groups received lifestyle support. The difference was statistically significant (p < 0.001). Prescription uses include weight management and type 2 diabetes. Compounded products lack FDA approval.',
+    33567185,
     med('a618008'),
     med('a619057'),
     glp,
@@ -239,7 +304,8 @@ export const entries = [
     'Semax',
     'Semax heptapeptide',
     concern,
-    'FDA flags potential immune reactions and a lack of sufficient safety information for compounded semax.',
+    'A brain imaging study in 24 healthy volunteers found that Semax changed activity patterns in a network involved in resting brain function. The study did not measure improvements in memory or attention. FDA flags limited safety information and possible immune reactions.',
+    30225715,
     safety,
   ],
   [
@@ -247,7 +313,7 @@ export const entries = [
     'Sermorelin',
     'Sermorelin acetate · GHRH',
     human,
-    'Sermorelin can stimulate growth hormone release. Evidence for improved strength or recovery in healthy men remains limited.',
+    'Sermorelin stimulates the pituitary gland to release growth hormone, a response of interest in hormone research. Evidence for gains in strength or faster recovery in healthy men remains limited.',
     43209787,
   ],
   [
@@ -255,7 +321,7 @@ export const entries = [
     'Elamipretide',
     'SS-31 · Forzinity',
     medicine,
-    'FDA granted accelerated approval to Forzinity for Barth syndrome in patients weighing at least 30 kg. The approval is specific to this rare disease.',
+    'Improved knee extensor strength supported FDA accelerated approval of Forzinity for people with Barth syndrome who weigh at least 30 kg. Confirmatory research is needed to show how this change translates into everyday function.',
     forzinity,
   ],
   [
@@ -263,7 +329,8 @@ export const entries = [
     'TB-500',
     'Thymosin beta-4 fragment',
     concern,
-    'FDA identifies TB-500 as the LKKTETQ fragment. Results for full-length thymosin beta-4 cannot automatically be applied to the fragment.',
+    'The LKKTETQ fragment of thymosin beta-4 promoted skin wound repair in older mice. This result supports further study of healing. Human injury recovery and safety remain uncertain, and studies of the full protein cannot resolve those questions.',
+    12581423,
     safety,
   ],
   [
@@ -271,7 +338,7 @@ export const entries = [
     'Tesofensine',
     'NS2330',
     other,
-    'A monoamine reuptake inhibitor studied for its effects on appetite and energy metabolism in men with overweight or obesity.',
+    'Men with overweight or obesity reported greater fullness and lost an average of 1.8 kg more with tesofensine than with placebo in two weeks (p < 0.0001). The short study found no significant change in total daily energy expenditure.',
     20479765,
   ],
   [
@@ -279,7 +346,7 @@ export const entries = [
     'Tetradecylthioacetic acid',
     'TTA',
     other,
-    'Researchers examined this modified fatty acid in a short phase I study. It cannot establish long-term clinical benefits.',
+    'A phase 1 study showed how this modified fatty acid enters the bloodstream. Participants generally tolerated it over the short study period. Blood lipid levels did not change significantly.',
     18427285,
   ],
   [
@@ -287,7 +354,8 @@ export const entries = [
     'Thymosin alpha-1',
     'Thymalfasin · TA1',
     concern,
-    'FDA raises concerns about immune responses and characterization of compounded preparations of thymosin alpha-1.',
+    'Researchers have tested whether this immune-regulating peptide can improve survival in sepsis. In the TESTS trial, 28-day mortality was 23.4% with thymosin alpha-1 and 24.1% with placebo. The difference was not significant (p = 0.93). FDA flags potential immune reactions to compounded products.',
+    39814420,
     safety,
   ],
   [
@@ -295,7 +363,7 @@ export const entries = [
     'Thymulin',
     'Thymic hormone',
     lab,
-    'A thymic peptide whose biological activity depends on zinc. Researchers have studied its role in T-cell development.',
+    'Thymulin helps regulate the development of T cells, part of the body’s immune defenses. Its activity depends on zinc, making it a useful subject for research into how hormones and immune cells interact.',
     15003367,
   ],
   [
@@ -303,7 +371,8 @@ export const entries = [
     'Tirzepatide',
     'Mounjaro · Zepbound · GIP / GLP-1',
     medicine,
-    'Uses vary by product and include type 2 diabetes and long-term weight management in eligible patients. FDA warns of risks with unapproved compounded products.',
+    'In SURMOUNT-1, 2,539 adults with overweight or obesity and no diabetes took part. Participants lost an average of 15.0% to 20.9% of their weight across tirzepatide groups versus 3.1% with placebo over 72 weeks. Each difference was statistically significant (p < 0.001). Prescription uses include weight management and type 2 diabetes. FDA warns of risks with unapproved products.',
+    35658024,
     med('a622044'),
     glp,
   ],
@@ -314,19 +383,21 @@ export const entries = [
   category,
   summary,
   refs: refs.map((ref) =>
-    typeof ref === 'number'
-      ? ['PubMed · ' + papers[ref], 'https://pubmed.ncbi.nlm.nih.gov/' + ref + '/']
-      : [
-          ref === safety
-            ? 'FDA · Compounding safety'
-            : ref === glp
-              ? 'FDA · Unapproved GLP-1 products'
-              : ref === forzinity
-                ? 'FDA · Accelerated approval'
-                : ref === med('a619057')
-                  ? 'MedlinePlus · Tablets'
-                  : 'MedlinePlus · Injection',
-          ref,
-        ],
+    Array.isArray(ref)
+      ? ref
+      : typeof ref === 'number'
+        ? ['PubMed · ' + papers[ref], 'https://pubmed.ncbi.nlm.nih.gov/' + ref + '/']
+        : [
+            ref === safety
+              ? 'FDA · Compounding safety'
+              : ref === glp
+                ? 'FDA · Unapproved GLP-1 products'
+                : ref === forzinity
+                  ? 'FDA · Accelerated approval'
+                  : ref === med('a619057')
+                    ? 'MedlinePlus · Tablets'
+                    : 'MedlinePlus · Injection',
+            ref,
+          ],
   ),
 }))

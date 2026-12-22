@@ -1,6 +1,6 @@
 import { $, icon, esc, link, read, write } from './ui.js'
 import { regions } from './anatomy.js'
-import { entries } from './library.mjs'
+import { entries, weightTrials } from './library.mjs'
 import {
   saved,
   savedButton,
@@ -26,7 +26,7 @@ const pages = {
   compare: ['Compare compounds', 'scale', comparison],
   calculator: ['Calculator & units', 'calculator', calculator],
   journal: ['Journal', 'notebook-pen', journal],
-  guide: ['Research quiz', 'clipboard-list', guide],
+  guide: ['Explore by topic', 'clipboard-list', guide],
   assistant: ['Ask the library', 'messages-square', assistant],
   vendors: ['Vendor directory', 'building-2', vendors],
   saved: ['Saved', 'bookmark', bookmarks],
@@ -47,26 +47,56 @@ function closeMenu() {
   $('#tools').setAttribute('aria-expanded', false)
   $('#mobile').setAttribute('aria-expanded', false)
 }
+const menuItems = {
+  library: 'Browse all compounds',
+  research: 'Search published studies',
+  compare: 'Review up to three side by side',
+  calculator: 'Check concentrations and convert units',
+  journal: 'Keep notes in this browser',
+  guide: 'Find a place to start reading',
+  assistant: 'Look up a name or brand',
+  vendors: 'Browse research suppliers',
+  contact: 'Send feedback or corrections',
+}
+const menuButton = () => $(mobile.matches ? '#mobile' : '#tools')
 function toggleMenu(e) {
   const btn = e.currentTarget
   if (!menu.hidden) {
     closeMenu()
     return
   }
-  menu.innerHTML = Object.entries(pages)
-    .filter(
-      ([id]) =>
-        !['entry', 'saved', 'help'].includes(id) &&
-        (mobile.matches || !['library', 'research'].includes(id)),
-    )
-    .map(([id, [title, ico]]) => `<button data-page="${id}">${icon(ico)}${title}</button>`)
+  menu.innerHTML = Object.entries(menuItems)
+    .filter(([id]) => mobile.matches || !['library', 'research'].includes(id))
+    .map(([id, hint]) => {
+      const [title, ico] = pages[id]
+      return `<button data-page="${id}">${icon(ico)}<span>${title}<small>${hint}</small></span>${icon('chevron-right')}</button>`
+    })
     .join('')
   menu.hidden = false
-  menu.style.right = (mobile.matches ? 14 : innerWidth - btn.getBoundingClientRect().right - 8) + 'px'
+  menu.scrollTop = 0
+  menu.style.right =
+    (mobile.matches ? 14 : innerWidth - btn.getBoundingClientRect().right - 8) + 'px'
   btn.setAttribute('aria-expanded', 'true')
   menu.querySelector('button').focus()
 }
 $('#tools').onclick = $('#mobile').onclick = toggleMenu
+menu.onkeydown = (e) => {
+  const buttons = [...menu.querySelectorAll('button')]
+  const i = buttons.indexOf(e.target)
+  const positions = {
+    ArrowDown: (i + 1) % buttons.length,
+    ArrowUp: (i + buttons.length - 1) % buttons.length,
+    Home: 0,
+    End: buttons.length - 1,
+  }
+  if (Object.hasOwn(positions, e.key)) {
+    e.preventDefault()
+    buttons[positions[e.key]].focus()
+  }
+}
+document.addEventListener('focusin', (e) => {
+  if (!menu.hidden && !e.target.closest('#menu,#tools,#mobile')) closeMenu()
+})
 window.addEventListener('resize', closeMenu)
 theme(read('peptideMapLight', false))
 $('#theme').onclick = () => {
@@ -75,7 +105,9 @@ $('#theme').onclick = () => {
   write('peptideMapLight', light)
 }
 function show(page, arg, back = false) {
+  if (!menu.hidden) menuButton().focus()
   closeMenu()
+  dialog.dataset.page = page
   if (page === 'map') {
     dialog.close()
     resetExplorer()
@@ -102,7 +134,8 @@ $('#previous').onclick = () => {
 }
 $('#close').onclick = () => dialog.close()
 dialog.onclose = () => {
-  if (location.search.includes('compound=')) window.history.replaceState(null, '', location.pathname)
+  if (location.search.includes('compound='))
+    window.history.replaceState(null, '', location.pathname)
 }
 dialog.onclick = (e) => {
   if (e.target === dialog) {
@@ -138,7 +171,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (!menu.hidden) {
       closeMenu()
-      $(mobile.matches ? '#mobile' : '#tools').focus()
+      menuButton().focus()
     } else if ($('#query').value) {
       $('#query').value = ''
       $('#query').oninput()
@@ -180,11 +213,27 @@ function library() {
   }
   results()
 }
+function trialChart(id) {
+  const trial = weightTrials[id]
+  if (!trial) return ''
+  const bars = trial.groups
+    .map(
+      ([group, loss]) =>
+        `<div><span>${group}</span><progress aria-hidden="true" max="25" value="${loss}"></progress><strong>${loss.toFixed(1)}%</strong></div>`,
+    )
+    .join('')
+  return `<figure class="trial">
+    <figcaption>Average weight loss at ${trial.weeks} weeks</figcaption>
+    ${bars}
+    <small>Percent of starting weight lost. Labels identify trial groups only. Individual results vary.</small>
+  </figure>`
+}
 function profile(id) {
   const e = lookup(id)
   $('#title').textContent = e.name
   content.innerHTML = `<div class="row spread"><strong>${esc(e.alias)}</strong>${savedButton(id)}</div>
-    <article class="stack"><small>${e.category}</small><p>${esc(e.summary)}</p><h3>Sources</h3>${refs(e)}</article>
+    <article class="stack finding"><small>${e.category}</small><p>${esc(e.summary)}</p>${trialChart(e.id)}
+    <div class="sources"><h3>Sources</h3>${refs(e)}</div></article>
     <p>Categories reflect the linked evidence. Approval and safety depend on the specific product and use. Discuss treatment decisions with a qualified clinician.</p>
     <div class="row wrap"><button class="primary" data-study="${e.name}">${icon('microscope')} Find studies</button>
     <button class="secondary" ${compared.length >= 3 && !compared.includes(id) ? 'data-page="compare"' : 'data-compare="' + id + '"'}>${icon('scale')} ${compared.length >= 3 ? 'Manage comparison' : 'Compare'}</button>
@@ -192,12 +241,14 @@ function profile(id) {
 }
 function comparison() {
   $('#title').textContent = 'Compare compounds'
-  content.innerHTML = `<p>Compare up to three entries. The categories describe selected sources and do not rank effectiveness.</p>
+  content.innerHTML = `<p>Compare findings from up to three compounds. Different trials may study different groups and outcomes.</p>
+    <div class="row spread"><strong role="status">${compared.length} of 3 selected</strong><button id="clearCompare" ${compared.length ? '' : 'hidden'}>Clear all</button></div>
     <select id="add" aria-label="Add to comparison" ${compared.length === 3 ? 'disabled' : ''}><option value="">${compared.length === 3 ? 'Remove an entry to add another' : 'Add a compound…'}</option>
     ${entries
       .filter((e) => !compared.includes(e.id))
       .map((e) => `<option value="${e.id}">${esc(e.name)}</option>`)
       .join('')}</select>
+    ${compared.length ? '' : '<p>Choose your first compound above or <button data-page="library">browse the library</button>.</p>'}
     <div class="compare">${compared
       .map(lookup)
       .map(
@@ -205,10 +256,16 @@ function comparison() {
           `<article class="stack"><div class="row spread"><h3>${esc(e.name)}</h3><button data-remove="${e.id}" aria-label="Remove ${e.name}">${icon('x')}</button></div><small>${e.category}</small><strong>${esc(e.alias)}</strong><p>${esc(e.summary)}</p>${refs(e)}</article>`,
       )
       .join('')}</div>`
+  $('#clearCompare').onclick = () => {
+    compared = []
+    comparison()
+    $('#add').focus()
+  }
   $('#add').onchange = (e) => {
     if (e.target.value) compared.push(e.target.value)
     comparison()
-    $('#add').focus()
+    const next = $('#add').disabled ? $('#clearCompare') : $('#add')
+    next.focus()
   }
   content.querySelectorAll('[data-remove]').forEach(
     (b) =>
